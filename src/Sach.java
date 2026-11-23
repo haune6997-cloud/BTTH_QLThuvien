@@ -1,70 +1,48 @@
+import java.util.Scanner;
 
-import java.time.Year;
+public abstract class Sach {
+    protected String maSach;
+    protected String ngayNhap; // dinh dang: dd/MM/yyyy
+    protected double donGia;
+    protected int soLuong;
+    protected String nhaXuatBan;
 
-public class Sach {
-    // Yeu cau 1: Khai bao cac thuoc tinh private
-    private String maSach;
-    private String tieuDe;
-    private String tacGia;
-    private int namXuatBan;
-    private int soLuong;
     public Sach() {
     }
-    public Sach(String maSach, String tieuDe, String tacGia,
-                int namXuatBan, int soLuong) {
-        this.maSach = maSach;
-        this.tieuDe = tieuDe;
-        this.tacGia = tacGia;
-        setNamXuatBan(namXuatBan);
-        setSoLuong(soLuong);
-    }
-    public String getMaSach() {
-        return maSach;
-    }
-    public void setMaSach(String maSach) {
-        this.maSach = maSach;
-    }
-    public String getTieuDe() {
-        return tieuDe;
-    }
-    public void setTieuDe(String tieuDe) {
-        this.tieuDe = tieuDe;
-    }
-    public String getTacGia() {
-        return tacGia;
-    }
-    public void setTacGia(String tacGia) {
-        this.tacGia = tacGia;
-    }
-    public int getNamXuatBan() {
-        return namXuatBan;
-    }
-    public void setNamXuatBan(int namXuatBan) {
-        int currentYear = Year.now().getValue();
 
-        if (namXuatBan > 0 && namXuatBan <= currentYear) {
-            this.namXuatBan = namXuatBan;
-        } else {
-            System.out.println("Nam xuat ban khong hop le!");
-        }
+    public Sach(String maSach, String ngayNhap, double donGia, int soLuong, String nhaXuatBan) {
+        this.maSach = maSach;
+        this.ngayNhap = ngayNhap;
+        this.donGia = donGia;
+        this.soLuong = soLuong;
+        this.nhaXuatBan = nhaXuatBan;
     }
 
-    public int getSoLuong() {
-        return soLuong;
+    public void nhap(Scanner sc) {
+        System.out.print("Nhap ma sach: ");
+        this.maSach = sc.nextLine();
+        System.out.print("Nhap ngay nhap (ngay/thang/nam): ");
+        this.ngayNhap = sc.nextLine();
+        System.out.print("Nhap don gia: ");
+        this.donGia = Double.parseDouble(sc.nextLine());
+        System.out.print("Nhap so luong: ");
+        this.soLuong = Integer.parseInt(sc.nextLine());
+        System.out.print("Nhap nha xuat ban: ");
+        this.nhaXuatBan = sc.nextLine();
     }
-    public void setSoLuong(int soLuong) {
-        if (soLuong >= 0) {
-            this.soLuong = soLuong;
-        } else {
-            System.out.println("So luong khong duoc am!");
-        }
+
+    public void xuat() {
+        System.out.printf("Ma: %-8s | Ngay nhap: %-10s | Don gia: %-10.2f | SL: %-4d | NXB: %-15s | Thanh tien: %-12.2f",
+                maSach, ngayNhap, donGia, soLuong, nhaXuatBan, tinhThanhTien());
     }
-    public void hienThiThongTin() {
-        System.out.println("Ma sach: " + maSach);
-        System.out.println("Tieu de: " + tieuDe);
-        System.out.println("Tac gia: " + tacGia);
-        System.out.println("Nam xuat ban: " + namXuatBan);
-        System.out.println("So luong: " + soLuong);
-        System.out.println("----------------------------------------");
+
+    public abstract double tinhThanhTien();
+
+    public double getDonGia() {
+        return donGia;
+    }
+
+    public String getNhaXuatBan() {
+        return nhaXuatBan;
     }
 }
