@@ -1,46 +1,62 @@
 import java.util.Scanner;
 
 public class SachGiaoKhoa extends Sach {
-    private String tinhTrang; // "moi" hoac "cu"
+    private String tinhTrangMoiCu;
 
     public SachGiaoKhoa() {
+        super();
+        this.tinhTrangMoiCu = "moi";
     }
 
-    public SachGiaoKhoa(String maSach, String ngayNhap, double donGia, int soLuong, String nhaXuatBan, String tinhTrang) {
-        super(maSach, ngayNhap, donGia, soLuong, nhaXuatBan);
-        this.tinhTrang = tinhTrang;
+    public SachGiaoKhoa(String maSach, String tieuDe, String tacGia, int namXuatBan, int soLuong,
+                        String ngayNhap, double donGia, String nhaXuatBan, String tinhTrangMoiCu) {
+        super(maSach, tieuDe, tacGia, namXuatBan, soLuong, ngayNhap, donGia, nhaXuatBan);
+        this.tinhTrangMoiCu = kiemTraTinhTrangMoiCu(tinhTrangMoiCu);
     }
 
-    @Override
-    public void nhap(Scanner sc) {
-        super.nhap(sc);
-        while (true) {
-            System.out.print("Nhap tinh trang (moi / cu): ");
-            String tt = sc.nextLine().trim();
-            if (tt.equalsIgnoreCase("moi") || tt.equalsIgnoreCase("mới")) {
-                this.tinhTrang = "moi";
-                break;
-            } else if (tt.equalsIgnoreCase("cu") || tt.equalsIgnoreCase("cũ")) {
-                this.tinhTrang = "cu";
-                break;
-            } else {
-                System.out.println("Tinh trang khong hop le! Vui long nhap 'moi' hoac 'cu'.");
-            }
-        }
+    public String getTinhTrangMoiCu() {
+        return tinhTrangMoiCu;
+    }
+
+    public void setTinhTrangMoiCu(String tinhTrangMoiCu) {
+        this.tinhTrangMoiCu = kiemTraTinhTrangMoiCu(tinhTrangMoiCu);
     }
 
     @Override
-    public double tinhThanhTien() {
-        if ("moi".equalsIgnoreCase(tinhTrang)) {
-            return soLuong * donGia;
-        } else {
-            return soLuong * donGia * 0.5;
-        }
+    public void nhap(Scanner scanner) {
+        super.nhap(scanner);
+        setTinhTrangMoiCu(nhapChuoi(scanner, "Moi/cu"));
     }
 
     @Override
-    public void xuat() {
-        super.xuat();
-        System.out.printf(" | Loai: SGK | Tinh trang: %s%n", tinhTrang);
+    public void hienThiThongTin() {
+        System.out.print(thongTinRieng());
+        super.hienThiThongTin();
+    }
+
+    private String thongTinRieng() {
+        return "SGK | Tinh trang: " + tinhTrangMoiCu + " | ";
+    }
+
+    private static String kiemTraTinhTrangMoiCu(String tinhTrangMoiCu) {
+        String tt = kiemTraChuoi(tinhTrangMoiCu, "Tinh trang");
+        if (tt.equalsIgnoreCase("moi") || tt.equalsIgnoreCase("m\u1edbi")) return "moi";
+        else if (tt.equalsIgnoreCase("cu") || tt.equalsIgnoreCase("c\u0169")) return "cu";
+        throw new IllegalArgumentException("Tinh trang phai la moi hoac cu.");
+    }
+
+    @Override
+    public double getThanhTien() {
+        return tinhGiaTriNhapKho() * (tinhTrangMoiCu.equals("moi") ? 1 : 0.5);
+    }
+
+    @Override
+    public void tinhThanhTien() {
+        System.out.printf("SGK %s: %.2f%n", getMaSach(), getThanhTien());
+    }
+
+    @Override
+    public String toString() {
+        return thongTinRieng() + super.toString();
     }
 }

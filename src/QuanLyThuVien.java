@@ -1,119 +1,108 @@
-import java.util.ArrayList;
+import java.io.File;
+import java.io.IOException;
+import java.util.NoSuchElementException;
 import java.util.Scanner;
+
 public class QuanLyThuVien {
-    private static ArrayList<Sach> danhSachSach = new ArrayList<>();
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-        int chon;
-        do {
-            System.out.println("\n===== CHUONG TRINH QUAN LY SACH THU VIEN =====");
-            System.out.println("1. Nhap danh sach sach (SGK / Sach tham khao)");
-            System.out.println("2. Xuat danh sach cac loai sach");
-            System.out.println("3. Tinh tong thanh tien cho tung loai sach");
-            System.out.println("4. Tinh trung binh cong don gia cac sach tham khao");
-            System.out.println("5. Xuat sach giao khoa cua nha xuat ban X");
-            System.out.println("0. Thoat");
-            System.out.print("Chon chuc nang: ");
-            chon = Integer.parseInt(sc.nextLine());
-            switch (chon) {
-                case 1:
-                    nhapDanhSach(sc);
-                    break;
-                case 2:
-                    xuatDanhSach();
-                    break;
-                case 3:
-                    tinhTongThanhTienTungLoai();
-                    break;
-                case 4:
-                    tinhTrungBinhCongDonGiaSTK();
-                    break;
-                case 5:
-                    xuatSGKTheoNXB(sc);
-                    break;
-                case 0:
-                    System.out.println("Tam biet!");
-                    break;
-                default:
-                    System.out.println("Lua chon khong hop le!");
-            }
-        } while (chon != 0);
-        sc.close();
-    }
-    public static void nhapDanhSach(Scanner sc) {
-        System.out.print("Nhap so luong sach can them: ");
-        int n = Integer.parseInt(sc.nextLine());
-        for (int i = 0; i < n; i++) {
-            System.out.println("\n--- Nhap thong tin sach thu " + (i + 1) + " ---");
-            System.out.println("1. Sach giao khoa");
-            System.out.println("2. Sach tham khao");
-            System.out.print("Chon loai sach: ");
-            int loai = Integer.parseInt(sc.nextLine());
+    private static final File FILE_SACH = new File("SACH.TXT");
 
-            Sach sach;
-            if (loai == 1) {
+    static int nhapSoNguyen(Scanner scanner, String nhan) {
+        return Integer.parseInt(Sach.nhapChuoi(scanner, nhan));
+    }
+
+    private static Sach nhapSach(Scanner scanner) {
+        int loai = nhapSoNguyen(scanner, "Loai (1. SGK, 2. STK)");
+        Sach sach;
+        switch (loai) {
+            case 1:
                 sach = new SachGiaoKhoa();
-            } else {
+                break;
+            case 2:
                 sach = new SachThamKhao();
-            }
-            sach.nhap(sc);
-            danhSachSach.add(sach);
+                break;
+            default:
+                throw new IllegalArgumentException("Chi chon 1 hoac 2.");
         }
+        sach.nhap(scanner);
+        return sach;
     }
-    public static void xuatDanhSach() {
-        if (danhSachSach.isEmpty()) {
-            System.out.println("Danh sach sach dang trong.");
-            return;
-        }
-        System.out.println("\n--- DANH SACH CAC LOAI SACH ---");
-        for (Sach s : danhSachSach) {
-            s.xuat();
-        }
-    }
-    public static void tinhTongThanhTienTungLoai() {
-        double tongSGK = 0;
-        double tongSTK = 0;
 
-        for (Sach s : danhSachSach) {
-            if (s instanceof SachGiaoKhoa) {
-                tongSGK += s.tinhThanhTien();
-            } else if (s instanceof SachThamKhao) {
-                tongSTK += s.tinhThanhTien();
+    private static void nhapDanhSach(Scanner scanner, DSSach danhSach) {
+        int n = nhapSoNguyen(scanner, "So dau sach can them");
+        if (n <= 0) throw new IllegalArgumentException("Can nhap it nhat 1 dau sach.");
+        for (int i = 0; i < n; i++) {
+            System.out.println("Sach thu " + (i + 1));
+            try {
+                danhSach.themSach(nhapSach(scanner));
+                System.out.println("Da them.");
+            } catch (IllegalArgumentException e) {
+                System.out.println("Du lieu sai: " + e.getMessage());
+                if (!Sach.nhapChuoi(scanner, "Nhap lai sach nay? (y/n)").equalsIgnoreCase("y")) return;
+                i--;
             }
-        }
-        System.out.printf("Tong thanh tien Sach Giao Khoa: %.2f%n", tongSGK);
-        System.out.printf("Tong thanh tien Sach Tham Khao: %.2f%n", tongSTK);
-    }
-    public static void tinhTrungBinhCongDonGiaSTK() {
-        double tongDonGia = 0;
-        int dem = 0;
-
-        for (Sach s : danhSachSach) {
-            if (s instanceof SachThamKhao) {
-                tongDonGia += s.getDonGia();
-                dem++;
-            }
-        }
-        if (dem == 0) {
-            System.out.println("Khong co sach tham khao nao de tinh trung binh cong don gia.");
-        } else {
-            System.out.printf("Trung binh cong don gia sach tham khao: %.2f%n", tongDonGia / dem);
         }
     }
-    public static void xuatSGKTheoNXB(Scanner sc) {
-        System.out.print("Nhap ten nha xuat ban X can tim: ");
-        String nxbX = sc.nextLine().trim();
-        boolean timThay = false;
 
-        System.out.println("\n--- SACH GIAO KHOA CUA NXB: " + nxbX + " ---");
-        for (Sach s : danhSachSach) {
-            if (s instanceof SachGiaoKhoa && s.getNhaXuatBan().equalsIgnoreCase(nxbX)) {
-                s.xuat();
-                timThay = true;
-            }
+    public static void main(String[] args) {
+        DSSach danhSach = new DSSach();
+        try {
+            System.out.println("Da doc " + danhSach.docFile(FILE_SACH) + " dau sach.");
+        } catch (IOException e) {
+            System.out.println("Khong doc duoc " + FILE_SACH.getAbsolutePath() + ": " + e.getMessage());
         }
-        if (!timThay) {
-            System.out.println("Khong tim thay sach giao khoa nao cua nha xuat ban \"" + nxbX + "\".");
+        try (Scanner scanner = new Scanner(System.in)) {
+            while (true) {
+                System.out.println("\n===== QUAN LY THU VIEN =====");
+                System.out.println("1. Them sach        2. Hien thi         3. Tong so luong va tien");
+                System.out.println("4. Gia TB cua STK   5. SGK theo NXB     6. Tim theo ma");
+                System.out.println("7. Sua sach         8. Xoa sach         9. Ghi SACH.TXT");
+                System.out.println("10. Doc SACH.TXT    0. Thoat");
+                try {
+                    switch (nhapSoNguyen(scanner, "Chon")) {
+                        case 0: return;
+                        case 1: nhapDanhSach(scanner, danhSach); break;
+                        case 2: danhSach.hienThiDanhSach(); break;
+                        case 3: danhSach.thongKe(); break;
+                        case 4:
+                            double trungBinh = danhSach.trungBinhDonGiaSTK();
+                            if (trungBinh == 0) {
+                                System.out.println("Chua co sach tham khao.");
+                            } else {
+                                System.out.printf("Trung binh don gia: %.2f%n", trungBinh);
+                            }
+                            break;
+                        case 5: danhSach.xuatSGKTheoNXB(Sach.nhapChuoi(scanner, "NXB")); break;
+                        case 6: danhSach.timKiemSach(Sach.nhapChuoi(scanner, "Ma")).hienThiThongTin(); break;
+                        case 7:
+                            String ma = Sach.nhapChuoi(scanner, "Ma can sua");
+                            danhSach.timKiemSach(ma).hienThiThongTin();
+                            danhSach.suaSach(ma, nhapSach(scanner));
+                            System.out.println("Da sua.");
+                            break;
+                        case 8:
+                            danhSach.xoaSach(Sach.nhapChuoi(scanner, "Ma can xoa"));
+                            System.out.println("Da xoa.");
+                            break;
+                        case 9:
+                            if (Sach.nhapChuoi(scanner, "Ghi de SACH.TXT? (y/n)").equalsIgnoreCase("y")) {
+                                danhSach.ghiFile(FILE_SACH);
+                                System.out.println("Da ghi SACH.TXT.");
+                            }
+                            break;
+                        case 10:
+                            if (Sach.nhapChuoi(scanner, "Thay danh sach bang SACH.TXT? (y/n)").equalsIgnoreCase("y"))
+                                System.out.println("Da doc " + danhSach.docFile(FILE_SACH) + " dau sach.");
+                            break;
+                        default: System.out.println("Khong co chuc nang nay.");
+                    }
+                } catch (NumberFormatException e) {
+                    System.out.println("Sai dinh dang so.");
+                } catch (IllegalArgumentException | BookNotFoundException | IOException e) {
+                    System.out.println("Loi: " + e.getMessage());
+                }
+            }
+        } catch (NoSuchElementException e) {
+            System.out.println("Da het du lieu nhap.");
         }
     }
 }

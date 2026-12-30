@@ -1,0 +1,5 @@
+SGK|G01|Toan 6|Nguyen An|2022|5|01/09/2024|50000.0|Giao duc|moi
+SGK|G02|Vat li 9|Tran Binh|2020|2|12/10/2024|80000.0|Giao duc|cu
+STK|T01|Java co ban|Le Minh|2023|3|10/10/2024|120000.0|Tre|10000.0
+STK|T02|Bai tap Java|Mai Lan|2021|1|11/10/2024|60000.0|Tre|5000.0
+SGK|G03|Nhung con biet bay|Xuan Hau|2022|12|22/11/2024|167000.0|Tre|moi
